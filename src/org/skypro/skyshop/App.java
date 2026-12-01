@@ -202,14 +202,5 @@ public class App {
             System.out.println("\nОшибка поиска:");
             System.out.println(e.getMessage());
         }
-        // Проверка поиска более пяти результатов
-        for (int i = 1; i <= 7; i++) {
-            searchEngine.add(new SimpleProduct("Тест " + i, 100));
-        }
-
-        List<Searchable> testResults = searchEngine.search("Тест");
-
-        System.out.println("\nКоличество результатов: " + testResults.size());
-        System.out.println(testResults);
     }
 }
