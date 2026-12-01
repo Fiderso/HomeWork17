@@ -1,3 +1,4 @@
+
 package org.skypro.skyshop;
 
 import org.skypro.skyshop.product.Product;
@@ -6,10 +7,11 @@ import org.skypro.skyshop.product.DiscountedProduct;
 import org.skypro.skyshop.product.FixPriceProduct;
 
 import org.skypro.skyshop.article.Article;
-
 import org.skypro.skyshop.basket.ProductBasket;
+
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
+import org.skypro.skyshop.search.BestResultNotFound;
 
 import java.util.Arrays;
 
@@ -20,12 +22,15 @@ public class App {
         // Создаём товары
         Product phone = new SimpleProduct("Телефон", 50000);
         Product laptop = new SimpleProduct("Ноутбук", 80000);
+
         Product headphones = new DiscountedProduct(
                 "Наушники", 5000, 20
         );
+
         Product mouse = new DiscountedProduct(
                 "Мышка", 2000, 10
         );
+
         Product keyboard = new FixPriceProduct("Клавиатура");
 
         // Создаём корзину
@@ -58,7 +63,7 @@ public class App {
         );
 
         // Создаём поисковый движок
-        SearchEngine searchEngine = new SearchEngine(10);
+        SearchEngine searchEngine = new SearchEngine(20);
 
         // Добавляем товары
         searchEngine.add(phone);
@@ -72,7 +77,7 @@ public class App {
         searchEngine.add(article2);
         searchEngine.add(article3);
 
-        // Демонстрация поиска
+        // Демонстрация обычного поиска
         System.out.println("\nПоиск: телефон");
         Searchable[] result1 = searchEngine.search("телефон");
         System.out.println(Arrays.toString(result1));
@@ -88,5 +93,83 @@ public class App {
         System.out.println("\nПоиск: компьютер");
         Searchable[] result4 = searchEngine.search("компьютер");
         System.out.println(Arrays.toString(result4));
+
+        // Проверка SimpleProduct: неправильная цена
+        try {
+            new SimpleProduct("Телефон", 0);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        // Проверка пустого названия обычного товара
+        try {
+            new SimpleProduct("   ", 1000);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        // Проверка DiscountedProduct: неправильная цена
+        try {
+            new DiscountedProduct("Наушники", -500, 20);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        // Проверка DiscountedProduct: неправильная скидка
+        try {
+            new DiscountedProduct("Мышка", 2000, 150);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        // Проверка FixPriceProduct: неправильное название
+        try {
+            new FixPriceProduct(null);
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        }
+
+        // Создаём дополнительные статьи для проверки лучшего поиска
+        Article bestArticle1 = new Article(
+                "Телефон",
+                "Телефон хороший. Этот телефон быстрый."
+        );
+
+        Article bestArticle2 = new Article(
+                "Ноутбук",
+                "Ноутбук подходит для работы."
+        );
+
+        Article bestArticle3 = new Article(
+                "Выбор телефона",
+                "Телефон должен иметь хорошую камеру."
+        );
+
+        // Добавляем дополнительные статьи
+        searchEngine.add(bestArticle1);
+        searchEngine.add(bestArticle2);
+        searchEngine.add(bestArticle3);
+
+        // Сценарий 1: результат существует
+        try {
+            Searchable result = searchEngine.searchBestMatch("Телефон");
+
+            System.out.println("\nЛучший результат поиска:");
+            System.out.println(result.getStringRepresentation());
+
+        } catch (BestResultNotFound e) {
+            System.out.println(e.getMessage());
+        }
+
+        // Сценарий 2: результат не существует
+        try {
+            Searchable result = searchEngine.searchBestMatch("Планшет");
+
+            System.out.println(result.getStringRepresentation());
+
+        } catch (BestResultNotFound e) {
+            System.out.println("\nОшибка поиска:");
+            System.out.println(e.getMessage());
+        }
     }
 }
