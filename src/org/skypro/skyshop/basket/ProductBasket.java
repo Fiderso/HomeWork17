@@ -2,41 +2,33 @@ package org.skypro.skyshop.basket;
 
 import org.skypro.skyshop.product.Product;
 
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+
 public class ProductBasket {
 
-    private final Product[] products = new Product[5];
+    private final List<Product> products = new LinkedList<>();
 
-    // Добавление продукта
     public void addProduct(Product product) {
-        for (int i = 0; i < products.length; i++) {
-            if (products[i] == null) {
-                products[i] = product;
-                return;
-            }
-        }
-
-        System.out.println("Невозможно добавить продукт");
+        products.add(product);
     }
 
-    // Получение общей стоимости корзины
     public int getTotalPrice() {
         int total = 0;
 
         for (Product product : products) {
-            if (product != null) {
-                total += product.getPrice();
-            }
+            total += product.getPrice();
         }
 
         return total;
     }
 
-    // Подсчёт специальных товаров
     public int getSpecialProductsCount() {
         int count = 0;
 
         for (Product product : products) {
-            if (product != null && product.isSpecial()) {
+            if (product.isSpecial()) {
                 count++;
             }
         }
@@ -44,30 +36,23 @@ public class ProductBasket {
         return count;
     }
 
-    // Печать содержимого корзины
     public void printBasket() {
-        boolean isEmpty = true;
+        if (products.isEmpty()) {
+            System.out.println("Корзина пуста");
+            return;
+        }
 
         for (Product product : products) {
-            if (product != null) {
-                System.out.println(product.toString());
-                isEmpty = false;
-            }
+            System.out.println(product);
         }
 
-        if (isEmpty) {
-            System.out.println("В корзине пусто");
-        } else {
-            System.out.println("Итого: " + getTotalPrice());
-            System.out.println("Специальных товаров: "
-                    + getSpecialProductsCount());
-        }
+        System.out.println("Итого: " + getTotalPrice());
+        System.out.println("Специальных товаров: " + getSpecialProductsCount());
     }
 
-    // Проверка наличия продукта
     public boolean containsProduct(String name) {
         for (Product product : products) {
-            if (product != null && product.getName().equals(name)) {
+            if (product.getName().equals(name)) {
                 return true;
             }
         }
@@ -75,10 +60,24 @@ public class ProductBasket {
         return false;
     }
 
-    // Очистка корзины
-    public void clearBasket() {
-        for (int i = 0; i < products.length; i++) {
-            products[i] = null;
+    public List<Product> removeProductsByName(String name) {
+        List<Product> removedProducts = new LinkedList<>();
+
+        Iterator<Product> iterator = products.iterator();
+
+        while (iterator.hasNext()) {
+            Product product = iterator.next();
+
+            if (product.getName().equals(name)) {
+                removedProducts.add(product);
+                iterator.remove();
+            }
         }
+
+        return removedProducts;
+    }
+
+    public void clearBasket() {
+        products.clear();
     }
 }
