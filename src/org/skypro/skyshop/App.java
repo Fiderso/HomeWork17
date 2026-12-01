@@ -1,4 +1,3 @@
-
 package org.skypro.skyshop;
 
 import org.skypro.skyshop.product.Product;
@@ -13,7 +12,7 @@ import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 import org.skypro.skyshop.search.BestResultNotFound;
 
-import java.util.Arrays;
+import java.util.List;
 
 public class App {
 
@@ -42,6 +41,38 @@ public class App {
         basket.addProduct(mouse);
         basket.addProduct(keyboard);
 
+        // Добавляем второй телефон для проверки удаления дубликатов
+        basket.addProduct(new SimpleProduct("Телефон", 45000));
+
+        // Удаляем существующие товары
+        System.out.println("\nУдаление телефона:");
+
+        List<Product> removedProducts =
+                basket.removeProductsByName("Телефон");
+
+        System.out.println("Удалённые продукты:");
+        for (Product product : removedProducts) {
+            System.out.println(product);
+        }
+
+        // Выводим содержимое корзины
+        System.out.println("\nКорзина после удаления:");
+        basket.printBasket();
+
+        // Удаляем несуществующий товар
+        System.out.println("\nУдаление планшета:");
+
+        List<Product> notRemovedProducts =
+                basket.removeProductsByName("Планшет");
+
+        if (notRemovedProducts.isEmpty()) {
+            System.out.println("Список пуст");
+        }
+
+        // Повторно выводим содержимое корзины
+        System.out.println("\nКорзина после попытки удаления:");
+        basket.printBasket();
+
         // Демонстрация корзины
         System.out.println("Содержимое корзины:");
         basket.printBasket();
@@ -63,7 +94,7 @@ public class App {
         );
 
         // Создаём поисковый движок
-        SearchEngine searchEngine = new SearchEngine(20);
+        SearchEngine searchEngine = new SearchEngine();
 
         // Добавляем товары
         searchEngine.add(phone);
@@ -79,20 +110,20 @@ public class App {
 
         // Демонстрация обычного поиска
         System.out.println("\nПоиск: телефон");
-        Searchable[] result1 = searchEngine.search("телефон");
-        System.out.println(Arrays.toString(result1));
+        List<Searchable> result1 = searchEngine.search("телефон");
+        System.out.println(result1);
 
         System.out.println("\nПоиск: ноутбук");
-        Searchable[] result2 = searchEngine.search("ноутбук");
-        System.out.println(Arrays.toString(result2));
+        List<Searchable> result2 = searchEngine.search("ноутбук");
+        System.out.println(result2);
 
-        System.out.println("\nПоиск: наушники");
-        Searchable[] result3 = searchEngine.search("наушники");
-        System.out.println(Arrays.toString(result3));
+        System.out.println("\nПоиск: наушников");
+        List<Searchable> result3 = searchEngine.search("наушников");
+        System.out.println(result3);
 
         System.out.println("\nПоиск: компьютер");
-        Searchable[] result4 = searchEngine.search("компьютер");
-        System.out.println(Arrays.toString(result4));
+        List<Searchable> result4 = searchEngine.search("компьютер");
+        System.out.println(result4);
 
         // Проверка SimpleProduct: неправильная цена
         try {

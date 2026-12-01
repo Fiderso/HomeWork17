@@ -1,27 +1,18 @@
 package org.skypro.skyshop.search;
 
+import java.util.LinkedList;
+import java.util.List;
+
 public class SearchEngine {
 
-    private final Searchable[] searchableItems;
+    private final List<Searchable> searchableItems = new LinkedList<>();
 
-    public SearchEngine(int size) {
-        searchableItems = new Searchable[size];
-    }
-
-    // Добавление объекта
     public void add(Searchable searchable) {
-        for (int i = 0; i < searchableItems.length; i++) {
-            if (searchableItems[i] == null) {
-                searchableItems[i] = searchable;
-                return;
-            }
-        }
+        searchableItems.add(searchable);
     }
 
-    // Обычный поиск максимум пяти результатов
-    public Searchable[] search(String searchString) {
-        Searchable[] results = new Searchable[5];
-        int resultIndex = 0;
+    public List<Searchable> search(String searchString) {
+        List<Searchable> results = new LinkedList<>();
 
         for (Searchable item : searchableItems) {
             if (item == null) {
@@ -29,19 +20,13 @@ public class SearchEngine {
             }
 
             if (item.getSearchTerm().contains(searchString)) {
-                results[resultIndex] = item;
-                resultIndex++;
-
-                if (resultIndex == results.length) {
-                    break;
-                }
+                results.add(item);
             }
         }
 
         return results;
     }
 
-    // Поиск самого подходящего результата
     public Searchable searchBestMatch(String search)
             throws BestResultNotFound {
 
@@ -53,7 +38,6 @@ public class SearchEngine {
         int maxCount = 0;
 
         for (Searchable item : searchableItems) {
-
             if (item == null) {
                 continue;
             }
@@ -67,9 +51,7 @@ public class SearchEngine {
 
             while (foundIndex != -1) {
                 count++;
-
                 index = foundIndex + search.length();
-
                 foundIndex = searchTerm.indexOf(search, index);
             }
 
