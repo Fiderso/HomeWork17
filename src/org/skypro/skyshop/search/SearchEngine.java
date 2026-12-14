@@ -1,26 +1,24 @@
 package org.skypro.skyshop.search;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class SearchEngine {
 
-    private final List<Searchable> searchableItems = new LinkedList<>();
+    private final List<Searchable> searchableItems = new ArrayList<>();
 
     public void add(Searchable searchable) {
         searchableItems.add(searchable);
     }
 
-    public List<Searchable> search(String searchString) {
-        List<Searchable> results = new LinkedList<>();
+    public Map<String, Searchable> search(String searchString) {
+        Map<String, Searchable> results = new TreeMap<>();
 
         for (Searchable item : searchableItems) {
-            if (item == null) {
-                continue;
-            }
-
             if (item.getSearchTerm().contains(searchString)) {
-                results.add(item);
+                results.put(item.getName(), item);
             }
         }
 
@@ -38,9 +36,6 @@ public class SearchEngine {
         int maxCount = 0;
 
         for (Searchable item : searchableItems) {
-            if (item == null) {
-                continue;
-            }
 
             String searchTerm = item.getSearchTerm();
 
@@ -51,7 +46,9 @@ public class SearchEngine {
 
             while (foundIndex != -1) {
                 count++;
+
                 index = foundIndex + search.length();
+
                 foundIndex = searchTerm.indexOf(search, index);
             }
 
