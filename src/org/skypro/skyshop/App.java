@@ -1,83 +1,70 @@
 package org.skypro.skyshop;
 
-import org.skypro.skyshop.product.Product;
-import org.skypro.skyshop.product.SimpleProduct;
-import org.skypro.skyshop.product.DiscountedProduct;
-import org.skypro.skyshop.product.FixPriceProduct;
-
 import org.skypro.skyshop.article.Article;
 import org.skypro.skyshop.basket.ProductBasket;
-
+import org.skypro.skyshop.product.DiscountedProduct;
+import org.skypro.skyshop.product.FixPriceProduct;
+import org.skypro.skyshop.product.Product;
+import org.skypro.skyshop.product.SimpleProduct;
+import org.skypro.skyshop.search.BestResultNotFound;
 import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
-import org.skypro.skyshop.search.BestResultNotFound;
 
 import java.util.List;
+import java.util.Map;
 
 public class App {
 
     public static void main(String[] args) {
 
-        // Создаём товары
         Product phone = new SimpleProduct("Телефон", 50000);
+        Product phone2 = new SimpleProduct("Телефон", 45000);
         Product laptop = new SimpleProduct("Ноутбук", 80000);
-
-        Product headphones = new DiscountedProduct(
-                "Наушники", 5000, 20
-        );
-
-        Product mouse = new DiscountedProduct(
-                "Мышка", 2000, 10
-        );
-
+        Product headphones = new DiscountedProduct("Наушники", 5000, 20);
+        Product mouse = new DiscountedProduct("Мышка", 2000, 10);
         Product keyboard = new FixPriceProduct("Клавиатура");
 
-        // Создаём корзину
         ProductBasket basket = new ProductBasket();
 
         basket.addProduct(phone);
+        basket.addProduct(phone2);
         basket.addProduct(laptop);
         basket.addProduct(headphones);
         basket.addProduct(mouse);
         basket.addProduct(keyboard);
 
-        // Добавляем второй телефон для проверки удаления дубликатов
-        basket.addProduct(new SimpleProduct("Телефон", 45000));
+        System.out.println("=== Содержимое корзины ===");
+        basket.printBasket();
 
-        // Удаляем существующие товары
-        System.out.println("\nУдаление телефона:");
+        System.out.println("\n=== Проверка наличия товара ===");
+
+        System.out.println("Телефон: "
+                + basket.containsProduct("Телефон"));
+
+        System.out.println("Планшет: "
+                + basket.containsProduct("Планшет"));
+
+        System.out.println("\n=== Удаление телефона ===");
 
         List<Product> removedProducts =
-                basket.removeProductsByName("Телефон");
+                basket.removeProductByName("Телефон");
 
-        System.out.println("Удалённые продукты:");
         for (Product product : removedProducts) {
             System.out.println(product);
         }
 
-        // Выводим содержимое корзины
-        System.out.println("\nКорзина после удаления:");
+        System.out.println("\n=== Корзина после удаления ===");
         basket.printBasket();
 
-        // Удаляем несуществующий товар
-        System.out.println("\nУдаление планшета:");
+        System.out.println("\n=== Удаление отсутствующего товара ===");
 
-        List<Product> notRemovedProducts =
-                basket.removeProductsByName("Планшет");
+        List<Product> notFoundProducts =
+                basket.removeProductByName("Планшет");
 
-        if (notRemovedProducts.isEmpty()) {
-            System.out.println("Список пуст");
-        }
+        System.out.println(notFoundProducts);
 
-        // Повторно выводим содержимое корзины
-        System.out.println("\nКорзина после попытки удаления:");
-        basket.printBasket();
+        SearchEngine searchEngine = new SearchEngine();
 
-        // Демонстрация корзины
-        System.out.println("Содержимое корзины:");
-        basket.printBasket();
-
-        // Создаём статьи
         Article article1 = new Article(
                 "Как выбрать телефон",
                 "При выборе телефона обратите внимание на процессор и камеру."
@@ -89,117 +76,50 @@ public class App {
         );
 
         Article article3 = new Article(
-                "Обзор наушников",
-                "Наушники бывают проводные и беспроводные."
+                "Аксессуары для телефона",
+                "Телефон можно дополнить различными аксессуарами."
         );
 
-        // Создаём поисковый движок
-        SearchEngine searchEngine = new SearchEngine();
-
-        // Добавляем товары
         searchEngine.add(phone);
+        searchEngine.add(phone2);
         searchEngine.add(laptop);
         searchEngine.add(headphones);
         searchEngine.add(mouse);
         searchEngine.add(keyboard);
 
-        // Добавляем статьи
         searchEngine.add(article1);
         searchEngine.add(article2);
         searchEngine.add(article3);
 
-        // Демонстрация обычного поиска
-        System.out.println("\nПоиск: телефон");
-        List<Searchable> result1 = searchEngine.search("телефон");
-        System.out.println(result1);
+        System.out.println("\n=== Отсортированные результаты поиска ===");
 
-        System.out.println("\nПоиск: ноутбук");
-        List<Searchable> result2 = searchEngine.search("ноутбук");
-        System.out.println(result2);
+        Map<String, Searchable> results = searchEngine.search("ефон");
 
-        System.out.println("\nПоиск: наушников");
-        List<Searchable> result3 = searchEngine.search("наушников");
-        System.out.println(result3);
-
-        System.out.println("\nПоиск: компьютер");
-        List<Searchable> result4 = searchEngine.search("компьютер");
-        System.out.println(result4);
-
-        // Проверка SimpleProduct: неправильная цена
-        try {
-            new SimpleProduct("Телефон", 0);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
+        for (Searchable item : results.values()) {
+            System.out.println(item.getStringRepresentation());
         }
 
-        // Проверка пустого названия обычного товара
+        System.out.println("\n=== Поиск лучшего результата ===");
+
         try {
-            new SimpleProduct("   ", 1000);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
+            Searchable bestResult =
+                    searchEngine.searchBestMatch("Телефон");
 
-        // Проверка DiscountedProduct: неправильная цена
-        try {
-            new DiscountedProduct("Наушники", -500, 20);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        // Проверка DiscountedProduct: неправильная скидка
-        try {
-            new DiscountedProduct("Мышка", 2000, 150);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        // Проверка FixPriceProduct: неправильное название
-        try {
-            new FixPriceProduct(null);
-        } catch (IllegalArgumentException e) {
-            System.out.println(e.getMessage());
-        }
-
-        // Создаём дополнительные статьи для проверки лучшего поиска
-        Article bestArticle1 = new Article(
-                "Телефон",
-                "Телефон хороший. Этот телефон быстрый."
-        );
-
-        Article bestArticle2 = new Article(
-                "Ноутбук",
-                "Ноутбук подходит для работы."
-        );
-
-        Article bestArticle3 = new Article(
-                "Выбор телефона",
-                "Телефон должен иметь хорошую камеру."
-        );
-
-        // Добавляем дополнительные статьи
-        searchEngine.add(bestArticle1);
-        searchEngine.add(bestArticle2);
-        searchEngine.add(bestArticle3);
-
-        // Сценарий 1: результат существует
-        try {
-            Searchable result = searchEngine.searchBestMatch("Телефон");
-
-            System.out.println("\nЛучший результат поиска:");
-            System.out.println(result.getStringRepresentation());
+            System.out.println(bestResult.getStringRepresentation());
 
         } catch (BestResultNotFound e) {
             System.out.println(e.getMessage());
         }
 
-        // Сценарий 2: результат не существует
-        try {
-            Searchable result = searchEngine.searchBestMatch("Планшет");
+        System.out.println("\n=== Поиск отсутствующего результата ===");
 
-            System.out.println(result.getStringRepresentation());
+        try {
+            Searchable bestResult =
+                    searchEngine.searchBestMatch("Планшет");
+
+            System.out.println(bestResult.getStringRepresentation());
 
         } catch (BestResultNotFound e) {
-            System.out.println("\nОшибка поиска:");
             System.out.println(e.getMessage());
         }
     }
