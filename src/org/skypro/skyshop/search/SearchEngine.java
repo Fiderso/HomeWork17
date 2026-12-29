@@ -1,8 +1,10 @@
 package org.skypro.skyshop.search;
 
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 
 public class SearchEngine {
 
@@ -20,10 +22,10 @@ public class SearchEngine {
         }
     }
 
-    // Поиск с сортировкой результатов
+    // Поиск с использованием Stream API
     public Set<Searchable> search(String searchString) {
 
-        Set<Searchable> results = new TreeSet<>((first, second) -> {
+        Comparator<Searchable> comparator = (first, second) -> {
 
             String firstName = first.getName();
             String secondName = second.getName();
@@ -38,15 +40,13 @@ public class SearchEngine {
             }
 
             return compare;
-        });
+        };
 
-        for (Searchable item : searchableItems) {
-            if (item.getSearchTerm().contains(searchString)) {
-                results.add(item);
-            }
-        }
-
-        return results;
+        return searchableItems.stream()
+                .filter(item -> item.getSearchTerm().contains(searchString))
+                .collect(Collectors.toCollection(
+                        () -> new TreeSet<>(comparator)
+                ));
     }
 
     // Поиск наиболее подходящего результата
