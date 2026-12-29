@@ -1,30 +1,55 @@
 package org.skypro.skyshop.search;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.TreeMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeSet;
 
 public class SearchEngine {
 
-    private final List<Searchable> searchableItems = new ArrayList<>();
+    private final Set<Searchable> searchableItems = new HashSet<>();
 
+    private final Set<String> names = new HashSet<>();
+
+    // Добавление объекта без дубликатов
     public void add(Searchable searchable) {
-        searchableItems.add(searchable);
+        if (searchable != null
+                && searchable.getName() != null
+                && names.add(searchable.getName())) {
+
+            searchableItems.add(searchable);
+        }
     }
 
-    public Map<String, Searchable> search(String searchString) {
-        Map<String, Searchable> results = new TreeMap<>();
+    // Поиск с сортировкой результатов
+    public Set<Searchable> search(String searchString) {
+
+        Set<Searchable> results = new TreeSet<>((first, second) -> {
+
+            String firstName = first.getName();
+            String secondName = second.getName();
+
+            int compare = Integer.compare(
+                    secondName.length(),
+                    firstName.length()
+            );
+
+            if (compare == 0) {
+                return firstName.compareTo(secondName);
+            }
+
+            return compare;
+        });
 
         for (Searchable item : searchableItems) {
             if (item.getSearchTerm().contains(searchString)) {
-                results.put(item.getName(), item);
+                results.add(item);
             }
         }
 
         return results;
     }
 
+    // Поиск наиболее подходящего результата
     public Searchable searchBestMatch(String search)
             throws BestResultNotFound {
 
@@ -46,9 +71,7 @@ public class SearchEngine {
 
             while (foundIndex != -1) {
                 count++;
-
                 index = foundIndex + search.length();
-
                 foundIndex = searchTerm.indexOf(search, index);
             }
 
